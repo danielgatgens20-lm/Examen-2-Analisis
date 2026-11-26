@@ -12,7 +12,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // POST /reservas vive en routes/web.php (lo pide el enunciado), pero se
+        // consume como endpoint JSON, sin formulario ni sesion de navegador.
+        // Sin esta excepcion toda peticion desde curl/Postman responderia 419.
+        $middleware->validateCsrfTokens(except: [
+            'reservas',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
